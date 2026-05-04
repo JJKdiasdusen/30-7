@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Генератор: 30 Сұрақ</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; padding: 20px; text-align: center; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .qr-card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .qr-card p { font-weight: bold; margin-bottom: 10px; }
+        .single-q { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 500px; margin: 50px auto; }
+        .single-q h2 { color: #007bff; }
+        .hidden { display: none; }
+        canvas { margin: 0 auto; }
+    </style>
+</head>
+<body>
+
+    <!-- Бұл бөлім тек бір сұрақты көрсеткенде шығады -->
+    <div id="view-section" class="hidden">
+        <div class="single-q">
+            <h2 id="qNum">Сұрақ</h2>
+            <p id="qText" style="font-size: 24px; font-weight: bold;"></p>
+            <button onclick="location.href=location.origin + location.pathname" style="margin-top:20px; padding:10px; cursor:pointer;">Генераторға қайту</button>
+        </div>
+    </div>
+
+    <!-- Бұл бөлім барлық QR кодтарды генерациялау үшін -->
+    <div id="gen-section">
+        <h1>30 Сұраққа арналған QR кодтар</h1>
+        <p>Әр кодты скриншот жасап ал немесе принтерден шығар.</p>
+        <div class="grid" id="qr-grid"></div>
+    </div>
+
+    <script>
+        const questions = [
+            "«Ер жігіт ел үшін туады…» мақалын жалғастыр.",
+            "7 мамыр Қазақстанда қандай мереке ретінде аталып өтеді?",
+            "Батыр деп қандай адамды айтамыз?",
+            "«Батыр туса — ел ырысы…» мақалын жалғастыр.",
+            "Қазақтың аты аңызға айналған батырларын ата.",
+            "Отан деген сөзді қалай түсінесің?",
+            "«Отан — оттан да …» мақалын толықтыр.",
+            "Елін қорғаған адамға қандай қасиеттер тән?",
+            "7 мамыр мерекесі кімдерге арналған?",
+            "«Ел үмітін ер ақтар…» мақалын жалғастыр.",
+            "Қабанбай батыр туралы не білесің?",
+            "Батыр болу үшін адам қандай болуы керек?",
+            "«Туған жердей жер болмас…» мақалын жалғастыр.",
+            "Ерлік жасаған адамды халық қалай бағалайды?",
+            "Бауыржан Момышұлы кім?",
+            "«Ер бір рет өледі…» мақалын жалғастыр.",
+            "Әскердің негізгі міндеті қандай?",
+            "Қазақтың қыз батырларын ата.",
+            "«Батыр қол бастар…» мақалын жалғастыр.",
+            "Ерлік пен батылдықтың айырмашылығы бар ма?",
+            "Отан қорғаушылар күні қай айда тойланады?",
+            "«Ел қорғаны — …» мақалын толықтыр.",
+            "Әлия Молдағұлова қандай ерлік көрсеткен?",
+            "Нағыз жігітке қандай мінез тән?",
+            "«Ердің атын еңбек шығарар…» мақалын жалғастыр.",
+            "Рақымжан Қошқарбаев туралы не білесің?",
+            "Батырлар жайлы қандай фильм немесе кітап білесің?",
+            "«Отан үшін отқа түс…» мақалын жалғастыр.",
+            "Неліктен батырларды халық ұмытпайды?",
+            "Болашақта ел қорғайтын азамат қандай болуы керек деп ойлайсың?"
+        ];
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = urlParams.get('id');
+
+        if (id) {
+            // КӨРСЕТУ РЕЖИМІ (Сканерлегенде ашылады)
+            document.getElementById('gen-section').classList.add('hidden');
+            document.getElementById('view-section').classList.remove('hidden');
+            const qIdx = parseInt(id) - 1;
+            if (questions[qIdx]) {
+                document.getElementById('qNum').innerText = "Сұрақ №" + id;
+                document.getElementById('qText').innerText = questions[qIdx];
+            }
+        } else {
+            // ГЕНЕРАТОР РЕЖИМІ (Сайтты жай ашқанда)
+            const grid = document.getElementById('qr-grid');
+            const baseUrl = window.location.href.split('?')[0];
+
+            questions.forEach((q, index) => {
+                const num = index + 1;
+                const card = document.createElement('div');
+                card.className = 'qr-card';
+                card.innerHTML = `<p>Сұрақ №${num}</p><div id="qr-${num}"></div>`;
+                grid.appendChild(card);
+
+                // QR кодты жасау
+                new QRCode(document.getElementById(`qr-${num}`), {
+                    text: `${baseUrl}?id=${num}`,
+                    width: 150,
+                    height: 150
+                });
+            });
+        }
+    </script>
+</body>
+</html>
